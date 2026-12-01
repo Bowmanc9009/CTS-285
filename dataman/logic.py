@@ -13,6 +13,8 @@ class Task:
 class TaskStore(Protocol):
     def add_task(self, title: str) -> Task: ...
 
+    def list_tasks(self) -> list[Task]: ...
+
 
 def add_task(store: TaskStore, title: str) -> Task:
     normalized_title = title.strip()

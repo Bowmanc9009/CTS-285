@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Study task entry</title>
+  </head>
+  <body>
+    <main>
+      <h1>Study task entry</h1>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <ul aria-live="polite">
+            {% for category, message in messages %}
+              <li class="{{ category }}">{{ message }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      {% endwith %}
+
+      <form action="{{ url_for('create_task') }}" method="post">
+        <label for="title">Task title</label>
+        <input id="title" name="title" type="text" required>
+        <button type="submit">Add task</button>
+      </form>
+
+      <h2>Tasks in this browser session</h2>
+      {% if tasks %}
+        <ul>
+          {% for task in tasks %}
+            <li>{{ task.id }}. {{ task.title }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No tasks yet.</p>
+      {% endif %}
+    </main>
+  </body>
+</html>
