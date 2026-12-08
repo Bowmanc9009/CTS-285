@@ -4,36 +4,51 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Study task entry</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
   </head>
   <body>
-    <main>
+    <main class="task-panel">
       <h1>Study task entry</h1>
 
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-          <ul aria-live="polite">
-            {% for category, message in messages %}
-              <li class="{{ category }}">{{ message }}</li>
-            {% endfor %}
-          </ul>
-        {% endif %}
-      {% endwith %}
+      <div class="message-region" role="status" aria-live="polite" aria-atomic="true">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <ul class="messages">
+              {% for category, message in messages %}
+                <li class="{{ category }}">{{ message }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        {% endwith %}
+      </div>
 
       <form action="{{ url_for('create_task') }}" method="post">
         <label for="title">Task title</label>
-        <input id="title" name="title" type="text" required>
-        <button type="submit">Add task</button>
+        <div class="form-row">
+          <input
+            id="title"
+            name="title"
+            type="text"
+            maxlength="{{ max_title_length }}"
+            autocomplete="off"
+            aria-describedby="title-help"
+            autofocus
+            required
+          >
+          <button type="submit">Add task</button>
+        </div>
+        <p id="title-help" class="help">Up to {{ max_title_length }} characters.</p>
       </form>
 
       <h2>Tasks in this browser session</h2>
       {% if tasks %}
-        <ul>
+        <ol class="task-list">
           {% for task in tasks %}
             <li>{{ task.id }}. {{ task.title }}</li>
           {% endfor %}
-        </ul>
+        </ol>
       {% else %}
-        <p>No tasks yet.</p>
+        <p class="empty-state">No tasks yet.</p>
       {% endif %}
     </main>
   </body>

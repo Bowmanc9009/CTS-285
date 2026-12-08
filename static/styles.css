@@ -1,0 +1,136 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #17233a;
+  background: #f4f7fb;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: start center;
+  padding: 3rem 1rem;
+  box-sizing: border-box;
+}
+
+.task-panel {
+  width: min(40rem, 100%);
+  padding: 2rem;
+  border: 1px solid #d9e2ef;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  box-shadow: 0 0.5rem 1.5rem rgb(23 35 58 / 8%);
+  box-sizing: border-box;
+}
+
+h1,
+h2 {
+  margin-top: 0;
+}
+
+.messages {
+  list-style: none;
+  margin: 0 0 1.25rem;
+  padding: 0;
+}
+
+.messages li {
+  padding: 0.75rem 1rem;
+  border-radius: 0.375rem;
+}
+
+.messages .success {
+  color: #14532d;
+  background: #dcfce7;
+  border: 1px solid #86efac;
+}
+
+.messages .error {
+  color: #7f1d1d;
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+}
+
+form {
+  margin-bottom: 2rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.form-row {
+  display: flex;
+  gap: 0.75rem;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #94a3b8;
+  border-radius: 0.375rem;
+  font: inherit;
+}
+
+input:focus {
+  outline: 3px solid #bfdbfe;
+  border-color: #2563eb;
+}
+
+button {
+  padding: 0.65rem 1rem;
+  border: 0;
+  border-radius: 0.375rem;
+  color: #ffffff;
+  background: #1d4ed8;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1e40af;
+}
+
+.help,
+.empty-state {
+  color: #52627a;
+}
+
+.help {
+  margin: 0.4rem 0 0;
+  font-size: 0.875rem;
+}
+
+.task-list {
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.task-list li {
+  margin: 0.65rem 0;
+  overflow-wrap: anywhere;
+}
+
+.task-number {
+  color: #52627a;
+  margin-right: 0.25rem;
+}
+
+@media (max-width: 30rem) {
+  body {
+    padding: 1rem;
+  }
+
+  .task-panel {
+    padding: 1.25rem;
+  }
+
+  .form-row {
+    flex-direction: column;
+  }
+}

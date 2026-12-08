@@ -14,7 +14,9 @@ python3 app.py
 
 Open the forwarded port 5000 in Codespaces. Enter a task title and submit the
 form; the resulting page confirms the task and includes it in the current-run
-list. A blank or whitespace-only title is rejected.
+list. Blank or whitespace-only titles and titles longer than 200 characters are
+rejected. Set `SECRET_KEY` in the environment before starting a shared or
+deployed instance to keep Flask sessions stable across restarts.
 
 Run the focused checks with:
 
