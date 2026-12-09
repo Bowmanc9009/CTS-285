@@ -1,6 +1,6 @@
 """Replaceable in-memory store for one prototype run."""
 
-from dataman.logic import Task
+from dataman.logic import GuessGame, Task
 
 
 class InMemoryTaskStore:
@@ -16,3 +16,14 @@ class InMemoryTaskStore:
 
     def list_tasks(self) -> list[Task]:
         return list(self._tasks)
+
+
+class InMemoryNumberGuessStore:
+    def __init__(self) -> None:
+        self._game: GuessGame | None = None
+
+    def get_game(self) -> GuessGame | None:
+        return self._game
+
+    def set_game(self, game: GuessGame) -> None:
+        self._game = game

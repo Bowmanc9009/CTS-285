@@ -74,6 +74,94 @@ class FlaskTaskEntryTests(unittest.TestCase):
         self.assertIn(b'maxlength="200"', response.data)
         self.assertIn(b'aria-live="polite"', response.data)
 
+    def test_number_guesser_shows_hints_and_keeps_secret_server_side(self) -> None:
+        app = create_app(secret_number_factory=lambda: 42)
+        app.config["TESTING"] = True
+        client = app.test_client()
+
+        start_response = client.post("/number-guesser/start", follow_redirects=True)
+        self.assertEqual(start_response.status_code, 200)
+        self.assertIn(b"between 9 and 100", start_response.data)
+        self.assertIn(b'for="guess"', start_response.data)
+        self.assertIn(b'aria-live="polite"', start_response.data)
+
+        guess_response = client.post(
+            "/number-guesser/guess",
+            data={"guess": "60"},
+            follow_redirects=True,
+        )
+        self.assertIn(b"Too high", guess_response.data)
+        self.assertIn(b"between", guess_response.data)
+        self.assertIn(b"min=\"9\"", guess_response.data)
+        self.assertIn(b"max=\"59\"", guess_response.data)
+        self.assertNotIn(b"42", guess_response.data)
+
+    def test_number_guesser_retry_and_success_share_game_state(self) -> None:
+        app = create_app(secret_number_factory=lambda: 42)
+        app.config["TESTING"] = True
+        client = app.test_client()
+        client.post("/number-guesser/start")
+
+        first_response = client.post(
+            "/number-guesser/guess",
+            data={"guess": "60"},
+            follow_redirects=True,
+        )
+        self.assertIn(b"Too high", first_response.data)
+        self.assertIn(b"Guesses: 1", first_response.data)
+
+        second_response = client.post(
+            "/number-guesser/guess",
+            data={"guess": "42"},
+            follow_redirects=True,
+        )
+        self.assertIn(b"Correct! You solved it in 2 guesses.", second_response.data)
+        self.assertIn(b"Game complete", second_response.data)
+        self.assertIn(b"Back to task entry", second_response.data)
+
+    def test_number_guesser_does_not_render_single_value_as_a_hint(self) -> None:
+        app = create_app(secret_number_factory=lambda: 42)
+        app.config["TESTING"] = True
+        client = app.test_client()
+        client.post("/number-guesser/start")
+        client.post(
+            "/number-guesser/guess",
+            data={"guess": "43"},
+            follow_redirects=True,
+        )
+
+        response = client.post(
+            "/number-guesser/guess",
+            data={"guess": "41"},
+            follow_redirects=True,
+        )
+
+        self.assertIn(b"Too low. Try a higher number.", response.data)
+        self.assertIn(b"Use the feedback to choose your next number.", response.data)
+        self.assertNotIn(b"min=\"42\"", response.data)
+        self.assertNotIn(b"max=\"42\"", response.data)
+        self.assertNotIn(b"between 42 and 42", response.data)
+        self.assertNotIn(b"42", response.data)
+
+    def test_number_guesser_state_is_isolated_between_browser_sessions(self) -> None:
+        app = create_app(secret_number_factory=lambda: 42)
+        app.config["TESTING"] = True
+        first_client = app.test_client()
+        second_client = app.test_client()
+
+        first_client.post("/number-guesser/start", follow_redirects=True)
+        first_client.post(
+            "/number-guesser/guess",
+            data={"guess": "60"},
+            follow_redirects=True,
+        )
+
+        second_response = second_client.get("/number-guesser")
+
+        self.assertIn(b"Start game", second_response.data)
+        self.assertNotIn(b"Guesses: 1", second_response.data)
+        self.assertNotIn(b"Too high", second_response.data)
+
 
 if __name__ == "__main__":
     unittest.main()

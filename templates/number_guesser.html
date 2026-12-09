@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DataMan Number Guesser</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <main class="task-panel">
+      <h1>Number Guesser</h1>
+
+      <div class="message-region" role="status" aria-live="polite" aria-atomic="true">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <ul class="messages">
+              {% for category, message in messages %}
+                <li class="{{ category }}">{{ message }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        {% endwith %}
+      </div>
+
+      {% if game is none or game.complete %}
+        {% if game is none %}
+          <p>Try to find DataMan's secret number between {{ min_guess }} and {{ max_guess }}.</p>
+        {% else %}
+          <p>Game complete. You made {{ game.guesses }} guesses.</p>
+        {% endif %}
+        <form action="{{ url_for('start_number_guesser') }}" method="post">
+          <button type="submit">
+            {% if game is none %}Start game{% else %}Play again{% endif %}
+          </button>
+        </form>
+      {% else %}
+        {% if game.lower_bound == game.upper_bound %}
+          <p>Use the feedback to choose your next number.</p>
+        {% else %}
+          <p>
+            The secret number is between
+            <strong>{{ game.lower_bound }} and {{ game.upper_bound }}</strong>.
+          </p>
+        {% endif %}
+        <p>Guesses: {{ game.guesses }}</p>
+        <form action="{{ url_for('submit_guess') }}" method="post">
+          <label for="guess">Your guess</label>
+          <div class="form-row">
+            <input
+              id="guess"
+              name="guess"
+              type="number"
+              {% if game.lower_bound < game.upper_bound %}
+                min="{{ game.lower_bound }}"
+                max="{{ game.upper_bound }}"
+              {% endif %}
+              step="1"
+              required
+              autofocus
+            >
+            <button type="submit">Check guess</button>
+          </div>
+          {% if game.lower_bound < game.upper_bound %}
+            <p class="help">Enter a whole number from {{ game.lower_bound }} to {{ game.upper_bound }}.</p>
+          {% else %}
+            <p class="help">Enter a whole number and use the feedback to guide your next guess.</p>
+          {% endif %}
+        </form>
+      {% endif %}
+
+      <p><a href="{{ url_for('index') }}">Back to task entry</a></p>
+    </main>
+  </body>
+</html>
